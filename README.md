@@ -58,7 +58,7 @@ Do not bypass Gatekeeper. The installer includes Apple silicon and Intel binarie
 
 ## Quick start
 
-On a test Mac with the matching app and helper installed, open NoticeHub and allow notifications. Then send one test notice from Terminal. The commands below use the independent distribution defaults; use the path for the package you installed.
+On managed Macs, [deploy the Notifications profile](docs/wiki/Notification-Permissions.md) before sending the first notice. On an unmanaged test Mac, install the matching app and helper, then open NoticeHub and allow notifications. Send one test notice from Terminal. The commands below use the independent distribution defaults; use the path for the package you installed.
 
 ```sh
 cli='/Library/NoticeHub/com.cletechguy.noticehub/noticehub-cli'
@@ -89,6 +89,7 @@ Browse the [GitHub Wiki](https://github.com/jerkenney/NoticeHub/wiki) or the [ca
 | Install, upgrade, or roll back | [Installation](docs/wiki/Installation.md) |
 | Build, sign, or notarize | [Building](docs/wiki/Building.md) |
 | Set up Addigy, Jamf, or Root3 | [MDM deployment](docs/wiki/MDM-Deployment.md) · [SupportApp](docs/wiki/SupportApp.md) |
+| Configure first-notice delivery or choose an MDM script | [Notification permissions](docs/wiki/Notification-Permissions.md) · [Notification templates](docs/wiki/Notification-Templates.md) |
 | Understand managed-update reminders | [Managed updates](docs/wiki/Managed-Updates.md) |
 | Check a failure or plan a pilot | [Troubleshooting](docs/wiki/Troubleshooting.md) · [Limitations](docs/wiki/Limitations.md) |
 
