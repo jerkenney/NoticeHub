@@ -8,3 +8,12 @@ The [build 20 template collection](../../scripts/templates/README.md) contains s
 4. Confirm both the script's exit status and what the signed-in user sees. A successful queue submission is not proof a banner appeared.
 
 Restart notices are reminders only; they do not restart the Mac. The Software Update action opens Apple's settings. The build 20 CLI uses one message for both the banner and notice body; do not use newer CLI options with these templates. See the [CLI reference](CLI.md) for commands, actions, categories and exit codes.
+
+
+## Summary and detail templates (0.5.0 and later)
+
+Use the [0.5.0 templates](../../scripts/templates/0.5.0/README.md) only after the
+helper is upgraded. Set `TITLE` for both views, `SUMMARY` for the native banner,
+and `DETAILS` for the inbox. A blank `SUMMARY` omits the optional flag and keeps
+the legacy display behavior. The scripts at the original path remain build
+20-compatible.

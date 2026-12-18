@@ -15,6 +15,18 @@ final class AlertTransportTests: XCTestCase {
         XCTAssertThrowsError(try decoded.validate(userID: 501, now: now.addingTimeInterval(301)))
         XCTAssertThrowsError(try decoded.validate(userID: 501, now: now.addingTimeInterval(-10)))
     }
+    func testEnvelopeCarriesSummaryAndFullDetailsForTargetUser() throws {
+        let details = "Mail service is delayed.\n\nNext update at 3 p.m."
+        let command = try CommandArguments.parse([
+            "send", "incident-1", "Service disruption", details, "--summary", "Mail may be delayed."
+        ])
+        let written = try Envelope(sequence: 1, userID: 501, command: command, now: now).encoded()
+        let received = try Envelope.decode(written)
+        try received.validate(userID: 501, now: now)
+        XCTAssertEqual(received.command.alert.notificationBody, "Mail may be delayed.")
+        XCTAssertEqual(received.command.alert.message, details)
+        XCTAssertEqual(try received.command.encoded(), try command.encoded())
+    }
     func testRejectsTamperedEnvelopeFields() throws {
         let data = try Envelope(sequence: 1, userID: 501, command: command, now: now).encoded()
         let source = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
