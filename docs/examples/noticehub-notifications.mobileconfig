@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>NotificationSettings</key>
+			<array>
+				<dict>
+					<key>AlertType</key>
+					<integer>1</integer>
+					<key>BadgesEnabled</key>
+					<true/>
+					<key>BundleIdentifier</key>
+					<string>com.cletechguy.noticehub</string>
+					<key>NotificationsEnabled</key>
+					<true/>
+					<key>ShowInLockScreen</key>
+					<false/>
+					<key>ShowInNotificationCenter</key>
+					<true/>
+					<key>SoundsEnabled</key>
+					<true/>
+				</dict>
+			</array>
+			<key>PayloadDisplayName</key>
+			<string>NoticeHub Notification Settings</string>
+			<key>PayloadIdentifier</key>
+			<string>com.cletechguy.noticehub.notifications-example.settings</string>
+			<key>PayloadType</key>
+			<string>com.apple.notificationsettings</string>
+			<key>PayloadUUID</key>
+			<string>37B088E5-2E33-45F9-9DD9-8F9B7EB40317</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>Enable NoticeHub banners, sounds, badges and Notification Center; hide notifications on the lock screen.</string>
+	<key>PayloadDisplayName</key>
+	<string>NoticeHub Notifications</string>
+	<key>PayloadIdentifier</key>
+	<string>com.cletechguy.noticehub.notifications-example</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>214102AF-CCF6-4EA5-AFBB-12DDD75BBD78</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>

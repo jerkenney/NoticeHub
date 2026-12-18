@@ -10,7 +10,7 @@ sudo "$helper" remove pilot-it-001
 "$helper" unread-count  # Run as the target, logged-in user; not root.
 ```
 
-Use the release kit's `mdm-notice-template.sh` for reusable scripts. For maintenance, choose `maintenance` + `acknowledge`. For restart, choose `restart` + `acknowledge`; this does not restart the Mac. Software Update opens Apple's settings, not Addigy. An optional deadline must be ISO 8601 with seconds/time zone; estimated duration is 1–1440 minutes. Allowed categories: general, restart, update, maintenance, security, success, systemDown, systemUp. Severity values: info, warning, urgent. Severity does not bypass Focus or lock-screen settings.
+Use the [build 20 notification templates](Notification-Templates.md) for reusable scripts. Deploy the [Notifications profile](Notification-Permissions.md) before sending the first managed notice. The build 20 positional message is used by both the native banner and the inbox; it has no separate summary argument. For maintenance, choose `maintenance` + `acknowledge`. For restart, choose `restart` + `acknowledge`; this does not restart the Mac. Software Update opens Apple's settings, not Addigy. An optional deadline must be ISO 8601 with seconds/time zone; estimated duration is 1–1440 minutes. Allowed categories: general, restart, update, maintenance, security, success, systemDown, systemUp. Severity values: info, warning, urgent. Severity does not bypass Focus or lock-screen settings.
 
 ![A native macOS notification containing fictional scheduled-maintenance text](../screenshots/native-notification.png)
 

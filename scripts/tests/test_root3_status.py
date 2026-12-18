@@ -71,7 +71,7 @@ fi""",
         self.assertEqual(invocation, "")
 
     def test_standalone_profile_example(self):
-        profile = plistlib.loads((ROOT / "docs/examples/root3-noticehub-preferences.plist").read_bytes())
+        profile = plistlib.loads((ROOT / "docs/examples/noticehub-supportapp-example.plist").read_bytes())
         self.assertIs(profile["StatusBarIconNotifierEnabled"], True)
         self.assertEqual(profile["Rows"][0]["Items"][0], {
             "Type": "Extension", "Title": "IT Alerts", "ActionType": "App",

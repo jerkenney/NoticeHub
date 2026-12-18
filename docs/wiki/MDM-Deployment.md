@@ -1,8 +1,21 @@
 # Addigy and Jamf deployment
 
-1. [Verify the signed installer](Installation.md), then add the PKG to your Addigy software deployment or Jamf Pro Packages. Scope the install policy to the approved tester first.
-2. Import the [NoticeHub administrative Settings example](../examples/noticehub-admin-settings.mobileconfig) as a device custom profile. If using SupportApp, [merge only the required tile and notifier setting](SupportApp.md) into its existing profile. Do not replace the entire Rows array.
-3. Publish the reviewed `mdm-notice-template.sh` as an Addigy Custom Script or Jamf Pro policy script. Edit constants in the file; Jamf positional parameters are not automatically mapped. Both MDM methods should run it as root; never run the GUI as root. When placing scripts on disk, use `/Library/Management/Scripts`, not the helper directory, and preserve unrelated settings/files.
-4. Verify behavior under a normal signed-in console session with banners enabled. Collect job exit status and user-visible outcomes separately. Start at a safe test scope; do not broaden based on a successful queue result alone.
+Pilot on one approved, signed-in test Mac. Review privacy settings in the [Notifications profile](../examples/noticehub-notifications.mobileconfig); install and verify it **before sending the first managed notice**. [Notification permissions](Notification-Permissions.md) explains how to test first-notice delivery without opening the app manually. Use the [administrative Settings profile](../examples/noticehub-admin-settings.mobileconfig) separately if needed; it controls the Settings menu, not banner authorization.
 
-See [CLI and templates](CLI.md), [Addigy managed updates](Managed-Updates.md), and [rollback](Installation.md).
+## Addigy
+
+1. Upload the signed installer as Smart Software using a tester-only policy. [Verify its checksum and signature](Installation.md) before uploading.
+2. Upload the Notifications `.mobileconfig` as a custom configuration profile in the MDM catalog, assign it to the approved tester scope, and confirm device delivery. Do not assume that installing the PKG or assigning both items guarantees delivery order.
+3. Add a [template](Notification-Templates.md) as a Custom Script, review its variables, and run it only on the tester after the profile and package are present. Confirm exit status separately from banner delivery and the resulting NoticeHub history item.
+
+## Jamf Pro
+
+1. Upload the signed installer in **Packages** and add it to a scoped pilot policy.
+2. In **Computers → Configuration Profiles**, upload the Notifications profile or reproduce its keys with the native Notifications payload. Use computer-level scope on the test Mac and verify the profile installed before scheduling the first delivery script.
+3. Upload a [template](Notification-Templates.md) under **Scripts** and attach it to a pilot policy. Edit the script constants; the script does not map Jamf positional parameters to its configuration. Confirm the policy result and have the console user verify the banner and notice history.
+
+## Optional SupportApp integration
+
+Use the [SupportApp example](../examples/noticehub-supportapp-example.plist) to merge the tile and notifier setting into the existing device-scoped profile. Do not replace all of its Rows or unrelated preferences. See [SupportApp and its unread badge](SupportApp.md). When staging management scripts on disk, use `/Library/Management/Scripts` and preserve unrelated files. Never run the NoticeHub GUI as root.
+
+See [Addigy managed updates](Managed-Updates.md) and [installation and rollback](Installation.md). Do not broaden the pilot based on a successful queue result alone.

@@ -15,7 +15,9 @@
 - [Addigy and Jamf deployment](MDM-Deployment.md)
 - [Root3 SupportApp and unread badge](SupportApp.md)
 - [Addigy managed updates](Managed-Updates.md)
-- [CLI and notification templates](CLI.md)
+- [Notification permissions](Notification-Permissions.md)
+- [Notification templates](Notification-Templates.md)
+- [CLI reference](CLI.md)
 
 ### Support and maintenance
 
