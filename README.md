@@ -11,7 +11,7 @@
 <p align="center">
   <a href="#install">Install</a> ·
   <a href="#quick-start">Quick start</a> ·
-  <a href="docs/wiki/Home.md">Documentation</a> ·
+  <a href="https://github.com/jerkenney/NoticeHub/wiki">Wiki</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
@@ -42,18 +42,19 @@ The optional Root3 SupportApp badge is shown here with a fictional unread notice
 
 ## Install
 
-A generic Developer ID release has not been published yet. For evaluation, [build from this source](docs/wiki/Building.md). An unsigned review package is for inspection only; do not deploy it.
+Download the signed, notarized universal installer and checksum from the [NoticeHub 0.4.9 Graphite public beta](https://github.com/jerkenney/NoticeHub/releases/tag/v0.4.9-beta).
 
-When a signed package is available, follow the [installation and rollback guide](docs/wiki/Installation.md) and pilot it on one approved Mac before assigning it through MDM:
+Follow the [installation and rollback guide](docs/wiki/Installation.md) and pilot on one approved Mac before assigning through MDM. From the directory containing the downloaded installer and checksum:
 
 ```sh
-pkg='/path/to/NoticeHub.pkg'
+shasum -a 256 -c SHA256SUMS.txt
+pkg='./NoticeHub-0.4.9-build20-Graphite.pkg'
 pkgutil --check-signature "$pkg"
 xcrun stapler validate "$pkg"
 spctl --assess --type install --verbose=2 "$pkg"
 ```
 
-Check the checksum against the release manifest. Use a package matching the Mac’s architecture. Do not bypass Gatekeeper.
+Do not bypass Gatekeeper. The installer includes Apple silicon and Intel binaries; Intel runtime, live Addigy pending updates, and true version-to-version upgrades have not yet been validated.
 
 ## Quick start
 
@@ -79,6 +80,8 @@ Dismiss the banner, then open NoticeHub to find the notice in history. The helpe
 Start with the [branding and managed Settings guide](docs/wiki/Administration.md). Use the [branded builder](docs/wiki/Building.md) when distributing under a different bundle ID. Do not change the bundle ID of an existing managed app as if it were an upgrade; macOS treats it as a different app.
 
 ## Documentation
+
+Browse the [GitHub Wiki](https://github.com/jerkenney/NoticeHub/wiki) or the [canonical documentation in this repository](docs/wiki/Home.md).
 
 | If you want to… | Start here |
 | --- | --- |
