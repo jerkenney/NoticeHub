@@ -1,0 +1,6 @@
+{
+  "app_name": "Example Alerts",
+  "bundle_id": "org.example.noticehub",
+  "team_id": "ABCDE12345",
+  "icon": "../Resources/NoticeHub-icon.png"
+}

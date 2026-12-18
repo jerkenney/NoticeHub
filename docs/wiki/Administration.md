@@ -1,0 +1,11 @@
+# Branding, Settings and managed preferences
+
+Open **NoticeHub → Settings…** while the inbox is active. There is no Settings button inside the inbox. Local admins see Settings by default; standard users do not. Force Boolean `ShowNotificationSetup=false` in `com.cletechguy.noticehub` to hide it for everyone, or `true` for specifically authorized scope. A malformed forced value hides it. A plain local `defaults write` is not managed policy.
+
+In the independent build 19 Apple silicon guest, Command-comma opened Settings for the local admin but not the standard user by default. A forced Boolean `false` blocked the admin shortcut and the standard user’s menu and shortcut. A forced Boolean `true` allowed the standard user to open Settings with Command-comma.
+
+Choose the company name and optional inbox logo for the Graphite inbox. **Choose Icon…** is for that inbox image only; it does not change the native notification icon. Build a signed branded app to change the native icon or app name, using authorized artwork (1024×1024 PNG recommended). There is no standalone status item or symbol picker. Legacy `menuBarIcon` is ignored without rejecting otherwise valid branding. Accent is a setup preview/control color, not a replacement for Graphite.
+
+Use **Save Settings** for the current user, **Export JSON…** for a backup, or **Export for MDM…** for a deployment profile. Local settings are stored outside the app at `~/Library/Application Support/com.cletechguy.noticehub/organization.json` for the proposed standalone app. The MDM export uses `com.apple.ManagedClient.preferences`, forcing `OrganizationBranding` Data containing version-1 JSON in the app's preference domain. Use device scope and the matching brand profile. The forced profile takes precedence over the safe root-owned legacy JSON, then locally saved settings; invalid enforced branding remains locked with neutral defaults.
+
+Deploy the [administrative Settings example](../examples/noticehub-admin-settings.mobileconfig) separately from branding and SupportApp. Import it as a custom configuration profile and scope it narrowly. Reopen the menu as the intended user to verify policy; verify unrelated preferences remain in place.

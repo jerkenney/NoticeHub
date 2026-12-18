@@ -1,0 +1,6 @@
+{
+  "app_name": "NoticeHub",
+  "bundle_id": "com.cletechguy.noticehub",
+  "team_id": "ABCDE12345",
+  "icon": "../Resources/NoticeHub-icon.png"
+}

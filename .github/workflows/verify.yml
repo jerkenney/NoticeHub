@@ -1,0 +1,53 @@
+name: Verify NoticeHub
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Select Xcode with the macOS 26 SDK or newer
+        shell: bash
+        run: |
+          set -euo pipefail
+          latest="$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' -print | sort -V | tail -1)"
+          if [[ -n "$latest" ]]; then
+            export DEVELOPER_DIR="$latest/Contents/Developer"
+            echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          fi
+          xcodebuild -version
+          sdk="$(xcrun --sdk macosx --show-sdk-version)"
+          [[ "${sdk%%.*}" -ge 26 ]]
+      - name: Test management scripts and identity isolation
+        run: python3 -m unittest discover -s scripts/tests -v
+      - name: Run Swift tests
+        run: swift test
+      - name: Build unsigned standalone package
+        run: python3 scripts/build-branded.py branding/default.json --with-root3
+      - name: Verify installer architecture metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="$(find dist -type f -name '*UNSIGNED-REVIEW.pkg' -print -quit)"
+          test -n "$pkg"
+          expanded="$(mktemp -d)/expanded"
+          pkgutil --expand "$pkg" "$expanded"
+          python3 - "$expanded/Distribution" "$(uname -m)" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          options = ET.parse(sys.argv[1]).getroot().find("options")
+          architectures = options.attrib["hostArchitectures"].split(",")
+          assert sys.argv[2] in architectures, architectures
+          PY

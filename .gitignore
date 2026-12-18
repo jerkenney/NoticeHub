@@ -1,0 +1,30 @@
+.DS_Store
+.build/
+.swiftpm/
+dist/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.p12
+*.p8
+.env
+.build-*/
+# Signing material and local release settings must never be committed.
+*.key
+*.pem
+*.csr
+*.mobileprovision
+*.provisionprofile
+.env.*
+
+# Private organization branding and local build settings.
+branding/local/
+*.pfx
+*.cer
+__pycache__/
+# Never stage generated installer payloads, logs or local databases.
+*.pkg
+*.dmg
+*.log
+*.sqlite
+*.db

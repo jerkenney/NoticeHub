@@ -1,0 +1,14 @@
+#!/bin/bash
+# Install only the single script, preserving shared directory metadata.
+set -euo pipefail
+[[ $EUID -eq 0 && "${3:-/}" == / ]] || exit 1
+for dir in /Library/Management /Library/Management/Scripts; do
+    if [[ ! -d "$dir" ]]; then /usr/bin/install -d -o root -g wheel -m 0755 "$dir"; fi
+done
+/usr/bin/install -S -o root -g wheel -m 0755 "$(dirname "$0")/noticehub-root3-status.sh" /Library/Management/Scripts/noticehub-root3-status.sh
+service=system/com.cletechguy.noticehub.root3-status
+if /bin/launchctl print "$service" >/dev/null 2>&1; then
+    /bin/launchctl bootout "$service"
+fi
+# RunAtLoad performs the first reconciliation. No foreground app is opened.
+/bin/launchctl bootstrap system /Library/LaunchDaemons/com.cletechguy.noticehub.root3-status.plist

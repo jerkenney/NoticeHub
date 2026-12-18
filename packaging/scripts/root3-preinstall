@@ -1,0 +1,29 @@
+#!/bin/bash
+# Inspect the fixed root script/daemon destinations; do not change shared paths.
+set -euo pipefail
+[[ $EUID -eq 0 && "${3:-/}" == / ]] || exit 1
+secure_path() {
+    local path="$1" mode permissions
+    [[ ! -L "$path" ]] || { echo "Refusing symlink: $path" >&2; exit 1; }
+    [[ -e "$path" ]] || return 0
+    [[ "$(/usr/bin/stat -f %u "$path")" == 0 ]] || { echo "Not root owned: $path" >&2; exit 1; }
+    mode="$(/usr/bin/stat -f %OLp "$path")"
+    [[ $((8#$mode & 0022)) -eq 0 ]] || { echo "Writable by group/others: $path" >&2; exit 1; }
+    permissions="$(/bin/ls -ld "$path" | /usr/bin/awk '{print $1}')"
+    [[ "$permissions" != *+ ]] || { echo "Resolve the ACL on $path before installing." >&2; exit 1; }
+}
+for path in /Library /Library/Management /Library/Management/Scripts /Library/LaunchDaemons; do
+    secure_path "$path"
+    [[ ! -e "$path" || -d "$path" ]] || exit 1
+done
+for path in /Library/Management/Scripts/noticehub-root3-status.sh /Library/LaunchDaemons/com.cletechguy.noticehub.root3-status.plist; do
+    secure_path "$path"
+    [[ ! -e "$path" || -f "$path" ]] || exit 1
+done
+# A fresh install must not claim another product's existing script or job.
+if [[ -e /Library/Management/Scripts/noticehub-root3-status.sh ||
+      -e /Library/LaunchDaemons/com.cletechguy.noticehub.root3-status.plist ]]; then
+    /usr/sbin/pkgutil --pkg-info com.cletechguy.noticehub.root3-status.pkg >/dev/null 2>&1 || {
+        echo "Root3 destination already exists without this distribution's receipt." >&2; exit 1;
+    }
+fi

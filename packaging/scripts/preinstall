@@ -1,0 +1,36 @@
+#!/bin/bash
+# Purpose: Reject unsafe installation destinations before writing a distribution payload.
+# Requires macOS 13+. Runtime installation tests pending.
+set -euo pipefail
+[[ $EUID -eq 0 && "${3:-/}" == / ]] || { echo "Install on the running system volume only." >&2; exit 1; }
+os_version="$(/usr/bin/sw_vers -productVersion)"
+[[ "${os_version%%.*}" -ge 13 ]] || { echo "macOS 13 or later is required." >&2; exit 1; }
+for path in /Applications /Library /Library/LaunchAgents /Library/NoticeHub /Library/NoticeHub/com.cletechguy.noticehub /Library/NoticeHub/com.cletechguy.noticehub/Queue; do
+    [[ ! -L "$path" ]] || { echo "Refusing symlink: $path" >&2; exit 1; }
+    if [[ -e "$path" ]]; then
+        [[ -d "$path" && "$(/usr/bin/stat -f %u "$path")" == 0 ]] || exit 1
+        mode="$(/usr/bin/stat -f %OLp "$path")"
+        # /Applications can be admin-writable by macOS design. Private paths cannot.
+        if [[ "$path" != /Applications ]]; then
+            [[ $((8#$mode & 0022)) -eq 0 ]] || exit 1
+            permissions="$(/bin/ls -ld "$path" | /usr/bin/awk '{print $1}')"
+            [[ "$permissions" != *+ ]] || { echo "Resolve the ACL on $path before installing." >&2; exit 1; }
+        fi
+    fi
+done
+for path in "/Applications/NoticeHub.app" /Library/NoticeHub/com.cletechguy.noticehub/noticehub-cli /Library/LaunchAgents/com.cletechguy.noticehub.agent.plist; do
+    [[ ! -L "$path" ]] || { echo "Refusing symlink: $path" >&2; exit 1; }
+    if [[ -e "$path" ]]; then
+        [[ "$(/usr/bin/stat -f %u "$path")" == 0 ]] || { echo "Existing product file is not root owned: $path" >&2; exit 1; }
+        mode="$(/usr/bin/stat -f %OLp "$path")"
+        [[ $((8#$mode & 0022)) -eq 0 ]] || exit 1
+        permissions="$(/bin/ls -ld "$path" | /usr/bin/awk '{print $1}')"
+        [[ "$permissions" != *+ ]] || exit 1
+    fi
+done
+
+# Never overwrite an unrelated app that happens to have the requested display name.
+current="/Applications/NoticeHub.app"
+if [[ -e "$current" ]]; then
+    /usr/bin/codesign --verify --strict -R '=anchor apple generic and certificate leaf[subject.OU] = "UNSETTEAM0" and identifier "com.cletechguy.noticehub"' "$current"
+fi

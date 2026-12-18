@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest a focused improvement.
+title: "[Feature]: "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to accomplish?
+      description: Use generic examples and omit client, organization, or device identifiers.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Suggested behavior and alternatives

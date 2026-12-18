@@ -1,0 +1,6 @@
+{
+  "app_name": "NoticeHub Review",
+  "bundle_id": "org.example.noticehubreview",
+  "team_id": "ABCDE12345",
+  "icon": "../Resources/NoticeHub-icon.png"
+}

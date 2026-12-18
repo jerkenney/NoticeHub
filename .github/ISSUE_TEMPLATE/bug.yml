@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible NoticeHub issue.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: Do not include organization or device identifiers, notice contents, package credentials, or unredacted logs. Use SECURITY.md for sensitive reports.
+  - type: input
+    id: versions
+    attributes:
+      label: NoticeHub version, build, macOS, and architecture
+      placeholder: NoticeHub 0.4.9 (19), macOS 15, Apple silicon
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce using fictional data
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

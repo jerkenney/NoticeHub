@@ -1,0 +1,57 @@
+#!/bin/bash
+# Purpose: Prepare root-owned queue and register the fixed user LaunchAgent.
+# No notification permission prompt, payload, AppleScript, or GUI launch. Pilot tests pending.
+set -euo pipefail
+[[ $EUID -eq 0 && "${3:-/}" == / ]] || exit 1
+if [[ ! -d /Library/NoticeHub ]]; then /usr/bin/install -d -o root -g wheel -m 755 /Library/NoticeHub; fi
+/usr/bin/install -d -o root -g wheel -m 755 /Library/NoticeHub/com.cletechguy.noticehub /Library/NoticeHub/com.cletechguy.noticehub/Queue
+# Private queue ancestors must not inherit an ACL granting users write access.
+/bin/chmod -N /Library/NoticeHub/com.cletechguy.noticehub /Library/NoticeHub/com.cletechguy.noticehub/Queue
+# Agent refresh functions are isolated for regression tests.
+refresh_agent() {
+    local uid="$1" service="gui/$1/com.cletechguy.noticehub.agent"
+    local expected="/Applications/NoticeHub.app/Contents/MacOS/noticehub-app"
+    local snapshot program attempt
+    /bin/launchctl print "gui/$uid" >/dev/null 2>&1 || return 0
+    if snapshot="$(/bin/launchctl print "$service" 2>/dev/null)"; then
+        program="$(printf '%s\n' "$snapshot" | /usr/bin/sed -n 's/^[[:space:]]*program = //p')"
+        if [[ "$program" == "$expected" ]]; then
+            # Keep the registered job during same-path upgrades. Removing it first
+            # needlessly introduces a bootstrap failure window after payload replacement.
+            echo "NoticeHub: restarting registered agent for uid $uid"
+            /bin/launchctl kickstart -k "$service" || {
+                echo "NoticeHub: agent restart failed for uid $uid" >&2; return 1;
+            }
+            return 0
+        fi
+        echo "NoticeHub: replacing agent registration for uid $uid"
+        /bin/launchctl bootout "$service" || {
+            echo "NoticeHub: could not remove old registration for uid $uid" >&2; return 1;
+        }
+    fi
+    for attempt in 1 2 3 4 5; do
+        # A directory watcher may register the new plist concurrently. Accept only
+        # the expected program, then explicitly start it; never swallow failures.
+        if snapshot="$(/bin/launchctl print "$service" 2>/dev/null)"; then
+            program="$(printf '%s\n' "$snapshot" | /usr/bin/sed -n 's/^[[:space:]]*program = //p')"
+            if [[ "$program" == "$expected" ]]; then
+                /bin/launchctl kickstart -k "$service" || return 1
+                return 0
+            fi
+        elif /bin/launchctl bootstrap "gui/$uid" /Library/LaunchAgents/com.cletechguy.noticehub.agent.plist; then
+            /bin/launchctl kickstart "$service" || return 1
+            return 0
+        fi
+        # A logout is not an install failure: the agent starts at the next login.
+        /bin/launchctl print "gui/$uid" >/dev/null 2>&1 || return 0
+        echo "NoticeHub: registration attempt $attempt failed for uid $uid" >&2
+        [[ "$attempt" == 5 ]] || /bin/sleep 1
+    done
+    echo "NoticeHub: unable to register agent for uid $uid after five attempts" >&2
+    return 1
+}
+# End agent refresh functions.
+while read -r uid; do
+    [[ "$uid" -ge 500 ]] || continue
+    refresh_agent "$uid"
+done < <(/bin/ps -axo uid= | /usr/bin/sort -un)
