@@ -35,3 +35,12 @@ until the helper is upgraded.
 Clicking View Details opens the exact notice if still present. Acknowledge is local receipt only. Reusing an ID with modified content replaces it. Identical pending/delivered notices are suppressed; removing retracts the matching history row and banner. The automatic managed-update ID is reserved. Do not send secrets or commands as content.
 
 Root-run send/remove exit codes: 0 queued, 2 invalid, 3 no eligible console user, 4 requires root, 5 operational failure. A failed kickstart can leave an already published queue entry; check before repeating. Exit 0 is not a delivery receipt.
+
+## How templates choose an ID (0.5.0)
+
+The CLI syntax is unchanged: `send` and `remove` take an ID. The standalone
+scripts fill a blank **send** ID before calling the helper, e.g.
+`announcement-<UUID>`. A **remove** must have the exact original ID. Copy it
+from the send log; share an explicit ID across Macs when you need one follow-up
+script to update or remove the notice everywhere. For one-time vs. recurring
+execution and a worked incident example, see [Notification Templates](Notification-Templates.md).

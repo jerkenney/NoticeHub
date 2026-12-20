@@ -27,3 +27,10 @@ The helper accepts a nonblank summary of up to 200 characters and 800 UTF-8 byte
 - The signed public 0.4.9 build 20 upgraded in place on an isolated Apple silicon macOS VM. History and acknowledgments were unchanged; the same managed preferences remained effective. NoticeHub opened as the login user.
 - The legacy script produced a native banner. A new notice displayed its short native summary and opened the matching longer inbox detail without implicitly acknowledging it. Managed Settings opened as configured; the Root3 badge appeared and cleared automatically.
 - The Notifications profile was tested in the VM after manual installation. The earlier fresh-user test observed Notification Center delivery before manually starting NoticeHub, but not the temporary banner itself. Actual MDM delivery of the profile, live Addigy pending updates and Intel GUI runtime remain unverified. Passing both CI architectures does not replace Intel runtime testing.
+
+## Standalone MDM templates
+
+Routine templates now generate and log type-prefixed UUIDs by default.
+Incidents and campaigns can retain an explicit shared ID; removal requires
+the exact original ID. This is a template and documentation change only.
+The signed build 22 installer and checksum are unchanged.
