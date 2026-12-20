@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 Graphite (unreleased)
+
+- Added optional `--summary` for a concise native notification body without shortening the full message in the inbox.
+- Existing scripts, notice IDs, acknowledgments, history and branding continue to use the same distribution identity and format. Without `--summary`, the full positional message remains the banner body.
+- The Graphite interface, icon, artwork, optional SupportApp integration and Addigy managed-update behavior are unchanged.
+
 ## 0.4.9 Graphite
 
 - Build 20 replaces four decorative restart and Signal illustrations with documented, project-original artwork. It retains the app icon and NoticeHub’s behavior.
@@ -11,4 +17,4 @@
 - Updated AppKit foreground handoff without adding a retry timer. Native notification actions can open the matching notice.
 - Added reusable MDM notice templates. Restart and additional predefined actions remain future work.
 
-The isolated Addigy fixture has passed; live pending-update validation remains outstanding. A generic signed release has not been published.
+The isolated Addigy fixture has passed; live pending-update validation remains outstanding. The independent build 20 is available in the initial public beta.

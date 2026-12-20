@@ -265,7 +265,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
         let content = UNMutableNotificationContent(); content.title = command.alert.title
         content.subtitle = subtitle
-        content.body = command.alert.message; content.sound = .default
+        content.body = command.alert.notificationBody; content.sound = .default
         content.categoryIdentifier = command.alert.action.rawValue
         content.userInfo = ["payload": payload]
         // Recheck after the notification-center awaits to narrow the logout/switch race.

@@ -22,7 +22,14 @@ fi
 stage="$(mktemp -d "$PWD/dist/pkg-stage.XXXXXX")"
 # Keep staging for inspection; outputs are ignored by Git.
 mkdir -p "$stage/root/Applications" "$stage/root/Library/NoticeHub/com.cletechguy.noticehub" "$stage/root/Library/LaunchAgents"
-/usr/bin/ditto "$app" "$stage/root/Applications/NoticeHub.app"
+staged_app="$stage/root/Applications/NoticeHub.app"
+/usr/bin/ditto "$app" "$staged_app"
+# ditto preserves source modes. Normalize only the staged app so a
+# private build (umask 077) never becomes a root-only installation.
+/bin/chmod -R u=rwX,go=rX "$staged_app"
+if [[ "$mode" == signed ]]; then
+    /usr/bin/codesign --verify --strict -R "=$requirement and identifier \"com.cletechguy.noticehub\"" "$staged_app"
+fi
 /usr/bin/install -m 755 dist/noticehub-cli "$stage/root/Library/NoticeHub/com.cletechguy.noticehub/noticehub-cli"
 /usr/bin/install -m 644 Resources/com.cletechguy.noticehub.agent.plist "$stage/root/Library/LaunchAgents/com.cletechguy.noticehub.agent.plist"
 cat > "$stage/components.plist" <<'PLIST'
@@ -43,6 +50,25 @@ mkdir -p "$stage/preflight" "$stage/postflight" "$stage/components"
 cp packaging/scripts/preinstall "$stage/preflight/preinstall"
 cp packaging/scripts/postinstall "$stage/postflight/postinstall"
 /usr/bin/pkgbuild --root "$stage/root/Applications" --scripts "$stage/preflight" --component-plist "$stage/components.plist" --identifier com.cletechguy.noticehub.pkg --version "$version" --install-location /Applications --ownership recommended --min-os-version 13.0 "$stage/components/app.pkg"
+# Inspect actual archived modes, not just the writable staging tree.
+# Run this gate before signing the product installer.
+/usr/sbin/pkgutil --expand "$stage/components/app.pkg" "$stage/app-payload-audit"
+/usr/bin/lsbom -p fm "$stage/app-payload-audit/Bom" | /usr/bin/awk -F '\t' '
+    $1 == "./NoticeHub.app" { app = ($2 == "40755") }
+    $1 == "./NoticeHub.app/Contents/Info.plist" { plist = ($2 == "100644") }
+    $1 == "./NoticeHub.app/Contents/MacOS/noticehub-app" { binary = ($2 == "100755") }
+    $1 ~ /^\.\/NoticeHub\.app(\/|$)/ && $2 !~ /^(40755|100644|100755)$/ {
+        print "Unexpected app payload mode: " $1 " " $2 > "/dev/stderr"
+        bad = 1
+    }
+    END {
+        if (bad || !(app && plist && binary)) {
+            print "NoticeHub app payload permissions check failed." > "/dev/stderr"
+            exit 1
+        }
+    }
+'
+echo "Verified archived app permissions."
 /usr/bin/pkgbuild --root "$stage/root/Library/NoticeHub/com.cletechguy.noticehub" --identifier com.cletechguy.noticehub.helper.pkg --version "$version" --install-location /Library/NoticeHub/com.cletechguy.noticehub --ownership recommended --min-os-version 13.0 "$stage/components/helper.pkg"
 /usr/bin/pkgbuild --root "$stage/root/Library/LaunchAgents" --scripts "$stage/postflight" --identifier com.cletechguy.noticehub.agent.pkg --version "$version" --install-location /Library/LaunchAgents --ownership recommended --min-os-version 13.0 "$stage/components/agent.pkg"
 # Optional Root3 integration. The script is embedded in the component's

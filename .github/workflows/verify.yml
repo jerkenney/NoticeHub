@@ -34,8 +34,11 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests -v
       - name: Run Swift tests
         run: swift test
-      - name: Build unsigned standalone package
-        run: python3 scripts/build-branded.py branding/default.json --with-root3
+      - name: Build and verify unsigned package under a private umask
+        shell: bash
+        run: |
+          umask 077
+          python3 scripts/build-branded.py branding/default.json --with-root3
       - name: Verify installer architecture metadata
         shell: bash
         run: |
