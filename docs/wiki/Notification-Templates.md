@@ -15,5 +15,5 @@ Restart notices are reminders only; they do not restart the Mac. The Software Up
 Use the [0.5.0 templates](../../scripts/templates/0.5.0/README.md) only after the
 helper is upgraded. Set `TITLE` for both views, `SUMMARY` for the native banner,
 and `DETAILS` for the inbox. A blank `SUMMARY` omits the optional flag and keeps
-the legacy display behavior. The scripts at the original path remain build
+the legacy display behavior. Templates include editable examples and hide severity subtitles by default. The scripts at the original path remain build
 20-compatible.

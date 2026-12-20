@@ -3,7 +3,7 @@
 Use an installer supplied by your organization or signed by the release publisher. Install only after approval. Keep the prior accepted installer, current SupportApp configuration and NoticeHub policies for rollback. Pause MDM notice policies before removal. If a different application already owns `/Applications/NoticeHub.app`, stop: the production installer must not replace it. Use an appropriately isolated review configuration on a test Mac instead. Keep scripts in `/Library/Management/Scripts`; **do not move the helper or queue**.
 
 ```sh
-pkg='/path/to/NoticeHub-0.4.9.pkg'
+pkg='/path/to/NoticeHub-0.5.0-build22-Review.pkg'  # Or your approved release package.
 shasum -a 256 "$pkg"  # Compare against the verified release manifest.
 pkgutil --check-signature "$pkg"
 xcrun stapler validate "$pkg"
@@ -21,7 +21,7 @@ Removal verification confirmed that `uninstall.sh` removed the NoticeHub app, he
 
 ## Validate an upgrade
 
-Use a previously signed installer with the same bundle identity, team, and helper paths. Seed harmless notices and capture the baseline app version, history, relevant preferences, and one unrelated file in the shared management scripts directory. Upgrade to the new package without removing the older version first. Verify the new app and helper, notice delivery, retained history and preferences, and the unrelated file and directory permissions. A same-build reinstall checks replacement only; it does not validate version migration. There is no earlier signed independent release for the initial 0.4.9 build 19 package. Use build 19 as the baseline for the next distinct independent release.
+Use a previously signed installer with the same bundle identity, team, and helper paths. Seed harmless notices and capture the baseline app version, history, relevant preferences, and one unrelated file in the shared management scripts directory. Upgrade to the new package without removing the older version first. Verify the new app and helper, notice delivery, retained history and preferences, and the unrelated file and directory permissions. A same-build reinstall checks replacement only; it does not validate version migration. A genuine upgrade from the signed public 0.4.9 build 20 to the internal 0.5.0 build 22 passed in an Apple silicon macOS VM. The app opened as the login user; saved notices, acknowledgments and managed preferences were retained. Existing native notification and optional SupportApp behavior remained available. Do not use build 21: it installed the app with root-only permissions. Do not substitute an in-place upgrade for cross-distribution migration.
 
 ## Rollback or removal
 
