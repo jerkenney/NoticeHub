@@ -1,4 +1,5 @@
 import json
+import shlex
 import subprocess
 import unittest
 from unittest.mock import patch
@@ -130,6 +131,9 @@ class MDMSummaryTemplatesTests(unittest.TestCase):
     def test_uuidgen_failure_does_not_submit(self):
         # Exercise the actual failure branch without changing the system uuidgen.
         script = (TEMPLATES / "test-notification.sh").read_text()
+        script = script.replace("helper='/Library/NoticeHub/com.cletechguy.noticehub/noticehub-cli'",
+                                "helper='/usr/bin/false'")
+        self.assertNotIn('/Library/', script)
         script = script.replace('[[ -x "$helper" ]]', 'true', 1)
         script = script.replace('[[ $EUID -eq 0 ]]', 'true', 1)
         for generator in ("/usr/bin/false", "echo not-a-uuid"):
@@ -139,3 +143,22 @@ class MDMSummaryTemplatesTests(unittest.TestCase):
             self.assertEqual(result.returncode, 6)
             self.assertIn("nothing was submitted", result.stderr)
             self.assertEqual(result.stdout, "")
+
+    def test_id_boundaries_before_logging_or_submission(self):
+        for name in [*build20.EXPECTED, "remove-notice"]:
+            for value in ["a" * 129, "two words", "line\nbreak", "é", "bad/id",
+                          "noticehub.local.managed-updates"]:
+                with self.subTest(name=name, value=value):
+                    result = self.invoke(name, notice_id=value)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertEqual(result.stdout, "")
+                    self.assertNotIn(value, result.stderr)
+            valid = "Az0._-" + "a" * 122
+            result = self.invoke(name, notice_id=valid)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(self.argv(result)[1], valid)
+
+    def test_documented_apostrophe(self):
+        example = next(line for line in (TEMPLATES / "README.md").read_text().splitlines()
+                       if line.startswith("TITLE='Today"))
+        self.assertEqual(shlex.split(example), ["TITLE=Today's update"])

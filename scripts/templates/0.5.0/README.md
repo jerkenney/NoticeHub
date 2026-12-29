@@ -18,7 +18,26 @@ DETAILS='Some users may experience delayed mail between 9 and 11 a.m.
 Our IT team is investigating. Check back here for updates.'
 ```
 
+These fields are Bash strings. Keep the single quotes so dollar signs and
+backticks stay literal. For an apostrophe, close the quote, insert a backslash
+and apostrophe, then reopen the quote. For example, this displays `Today's update`.
+
+```bash
+TITLE='Today'\''s update'
+```
+
+Leave an unused summary exactly empty (`SUMMARY=''`). A supplied summary must
+contain visible text, fit within 200 characters and 800 UTF-8 bytes, and avoid
+a leading `--`. Check edits with `/bin/bash -n your-template.sh` before use.
+Syntax checks do not verify the displayed message.
+
 ## Do I need to set an ID?
+
+Explicit IDs are case-sensitive. Use 1–128 ASCII letters, digits, dots,
+underscores or hyphens. Spaces and line breaks are invalid. NoticeHub reserves
+`noticehub.local.managed-updates` for its own updates. The templates reject
+invalid IDs before logging the value or calling the helper.
+
 
 | What you're sending | What to do |
 | --- | --- |
