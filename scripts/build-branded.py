@@ -97,7 +97,7 @@ def prepare(config, icon, output, root3=False):
     for directory in ["Sources", "Tests", "Resources", "packaging"]:
         shutil.copytree(ROOT / directory, output / directory, ignore=shutil.ignore_patterns(".*", "__pycache__"))
     (output / "scripts").mkdir()
-    for script in ["build-app.sh", "build-icon.sh", "build-pkg.sh", "notarize-pkg.sh", "mdm-alert.sh",
+    for script in ["build-app.sh", "build-icon.sh", "build-pkg.sh", "verify_payloads.py", "notarize-pkg.sh", "mdm-alert.sh",
                    "mdm-notice-template.sh", "uninstall.sh"] + ([DEFAULT_SCRIPT] if root3 else []):
         shutil.copy2(ROOT / "scripts" / script, output / "scripts" / script)
     for basename in ["Package.swift", "LICENSE"]:

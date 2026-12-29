@@ -47,35 +47,16 @@ version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resour
 # Separate component roots avoid packaging /Applications or /Library themselves.
 # The resulting product is still one Installer-signed PKG for Addigy.
 mkdir -p "$stage/preflight" "$stage/postflight" "$stage/components"
-cp packaging/scripts/preinstall "$stage/preflight/preinstall"
-cp packaging/scripts/postinstall "$stage/postflight/postinstall"
+/usr/bin/install -m 0755 packaging/scripts/preinstall "$stage/preflight/preinstall"
+/usr/bin/install -m 0755 packaging/scripts/postinstall "$stage/postflight/postinstall"
 /usr/bin/pkgbuild --root "$stage/root/Applications" --scripts "$stage/preflight" --component-plist "$stage/components.plist" --identifier com.cletechguy.noticehub.pkg --version "$version" --install-location /Applications --ownership recommended --min-os-version 13.0 "$stage/components/app.pkg"
-# Inspect actual archived modes, not just the writable staging tree.
-# Run this gate before signing the product installer.
-/usr/sbin/pkgutil --expand "$stage/components/app.pkg" "$stage/app-payload-audit"
-/usr/bin/lsbom -p fm "$stage/app-payload-audit/Bom" | /usr/bin/awk -F '\t' '
-    $1 == "./NoticeHub.app" { app = ($2 == "40755") }
-    $1 == "./NoticeHub.app/Contents/Info.plist" { plist = ($2 == "100644") }
-    $1 == "./NoticeHub.app/Contents/MacOS/noticehub-app" { binary = ($2 == "100755") }
-    $1 ~ /^\.\/NoticeHub\.app(\/|$)/ && $2 !~ /^(40755|100644|100755)$/ {
-        print "Unexpected app payload mode: " $1 " " $2 > "/dev/stderr"
-        bad = 1
-    }
-    END {
-        if (bad || !(app && plist && binary)) {
-            print "NoticeHub app payload permissions check failed." > "/dev/stderr"
-            exit 1
-        }
-    }
-'
-echo "Verified archived app permissions."
 /usr/bin/pkgbuild --root "$stage/root/Library/NoticeHub/com.cletechguy.noticehub" --identifier com.cletechguy.noticehub.helper.pkg --version "$version" --install-location /Library/NoticeHub/com.cletechguy.noticehub --ownership recommended --min-os-version 13.0 "$stage/components/helper.pkg"
 /usr/bin/pkgbuild --root "$stage/root/Library/LaunchAgents" --scripts "$stage/postflight" --identifier com.cletechguy.noticehub.agent.pkg --version "$version" --install-location /Library/LaunchAgents --ownership recommended --min-os-version 13.0 "$stage/components/agent.pkg"
 # Optional Root3 integration. The script is embedded in the component's
 # installer scripts archive so no package payload sets Management/Scripts metadata.
 root3_choice=''
 root3_reference=''
-if [[ "${ENABLE_ROOT3:-0}" == 1 && -f Resources/com.cletechguy.noticehub.root3-status.plist ]]; then
+if [[ "${ENABLE_ROOT3:-0}" == 1 ]]; then
     mkdir -p "$stage/root3-scripts" "$stage/root3-daemons"
     /usr/bin/install -m 0755 packaging/scripts/root3-preinstall "$stage/root3-scripts/preinstall"
     /usr/bin/install -m 0755 packaging/scripts/root3-postinstall "$stage/root3-scripts/postinstall"
@@ -85,6 +66,7 @@ if [[ "${ENABLE_ROOT3:-0}" == 1 && -f Resources/com.cletechguy.noticehub.root3-s
     root3_choice='<pkg-ref id="com.cletechguy.noticehub.root3-status.pkg"/>'
     root3_reference="<pkg-ref id=\"com.cletechguy.noticehub.root3-status.pkg\" version=\"$version\" auth=\"Root\">root3-status.pkg</pkg-ref>"
 fi
+python3 scripts/verify_payloads.py "$stage" "${ENABLE_ROOT3:-0}"
 # Installer otherwise evaluates this distribution under Rosetta on Apple silicon.
 # Advertise only architectures supported by both executable payloads.
 app_executable="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")"
