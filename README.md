@@ -68,6 +68,15 @@ sudo "$cli" send welcome-001 'IT Notices' 'This is a test notice.' info acknowle
 
 Dismiss the banner, then open NoticeHub to find the notice in history. The helper reporting **queued** does not prove the banner appeared. See [CLI commands and examples](docs/wiki/CLI.md) for replacing or removing a notice.
 
+### Sending notices from MDM
+
+On NoticeHub 0.5.0 or later, [copy a versioned template](scripts/templates/0.5.0/README.md)
+into Addigy or Jamf. For routine one-time sends, edit the title, summary and
+details; each Mac generates and logs its own ID. Use one explicit ID for
+incident updates or a campaign you may need to retract. Keep scripts with
+automatic IDs off recurring triggers. The [original templates](scripts/templates/README.md)
+remain compatible with 0.4.9 build 20.
+
 ## Requirements
 
 - macOS 13 or later and a package for your Mac’s architecture.

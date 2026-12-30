@@ -11,6 +11,10 @@ public struct Alert: Codable, Equatable {
     public var id: String
     public var title: String
     public var message: String
+    public static let maximumSummaryCharacters = 200
+    public static let maximumSummaryUTF8Bytes = 800
+    public var summary: String?
+    public var notificationBody: String { summary ?? message }
     public var severity: Severity
     public var showSeverity: Bool
     // Older readers reject unknown category values for the entire history.
@@ -38,15 +42,16 @@ public struct Alert: Codable, Equatable {
     public var durationMinutes: Int?
     public var subtitle: String { showSeverity ? severity.rawValue.capitalized : "" }
     public var action: AlertAction
-    public init(id: String, title: String, message: String, severity: Severity = .info, action: AlertAction = .acknowledge, showSeverity: Bool = false) {
-        self.id = id; self.title = title; self.message = message; self.severity = severity; self.action = action; self.showSeverity = showSeverity
+    public init(id: String, title: String, message: String, severity: Severity = .info, action: AlertAction = .acknowledge, showSeverity: Bool = false, summary: String? = nil) {
+        self.id = id; self.title = title; self.message = message; self.severity = severity; self.action = action; self.showSeverity = showSeverity; self.summary = summary
     }
-    private enum CodingKeys: String, CodingKey { case id, title, message, severity, action, showSeverity, baseCategory = "category", availability, deadline, durationMinutes }
+    private enum CodingKeys: String, CodingKey { case id, title, message, summary, severity, action, showSeverity, baseCategory = "category", availability, deadline, durationMinutes }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(String.self, forKey: .id)
         title = try c.decode(String.self, forKey: .title)
         message = try c.decode(String.self, forKey: .message)
+        summary = try c.decodeIfPresent(String.self, forKey: .summary)
         severity = try c.decode(Severity.self, forKey: .severity)
         action = try c.decode(AlertAction.self, forKey: .action)
         baseCategory = try c.decodeIfPresent(NoticeCategory.self, forKey: .baseCategory)
@@ -59,6 +64,12 @@ public struct Alert: Codable, Equatable {
         showSeverity = c.contains(.showSeverity) ? try c.decode(Bool.self, forKey: .showSeverity) : false
     }
     public func validate() throws {
+        if let summary {
+            guard !summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  summary.count <= Self.maximumSummaryCharacters,
+                  summary.utf8.count <= Self.maximumSummaryUTF8Bytes,
+                  !summary.contains("\0") else { throw InputError.invalid }
+        }
         if let durationMinutes, !(1...1440).contains(durationMinutes) { throw InputError.invalid }
         if let deadline, !(0...253402300799).contains(deadline.timeIntervalSince1970) { throw InputError.invalid }
         guard !id.isEmpty, id.utf8.count <= 128,

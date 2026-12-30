@@ -2,7 +2,7 @@ import Foundation
 
 /// Positional compatibility is preserved; optional display flags follow positional arguments.
 public enum CommandArguments {
-    public static let usage = "Usage: noticehub-cli send ID TITLE MESSAGE [info|warning|urgent] [acknowledge|softwareUpdate] [--show-severity] [--category general|restart|update|maintenance|security|success|systemDown|systemUp] [--due ISO8601] [--minutes 1...1440] | remove ID"
+    public static let usage = "Usage: noticehub-cli send ID TITLE MESSAGE [info|warning|urgent] [acknowledge|softwareUpdate] [--summary TEXT] [--show-severity] [--category general|restart|update|maintenance|security|success|systemDown|systemUp] [--due ISO8601] [--minutes 1...1440] | remove ID"
     public static func parse(_ arguments: [String]) throws -> Command {
         var args = arguments
         guard let verb = args.first else { throw InputError.invalid }
@@ -13,8 +13,8 @@ public enum CommandArguments {
             while let flag = rest.popFirst() {
                 guard options[flag] == nil else { throw InputError.invalid }
                 if flag == "--show-severity" { options[flag] = "true"; continue }
-                guard ["--category", "--due", "--minutes"].contains(flag),
-                      let value = rest.popFirst() else { throw InputError.invalid }
+                guard ["--category", "--due", "--minutes", "--summary"].contains(flag),
+                      let value = rest.popFirst(), !value.hasPrefix("--") else { throw InputError.invalid }
                 options[flag] = value
             }
         }
@@ -22,7 +22,7 @@ public enum CommandArguments {
         if verb == "send", (4...6).contains(args.count) {
             guard let severity = Severity(rawValue: args.count > 4 ? args[4] : "info"),
                   let action = AlertAction(rawValue: args.count > 5 ? args[5] : "acknowledge") else { throw InputError.invalid }
-            var alert = Alert(id: args[1], title: args[2], message: args[3], severity: severity, action: action, showSeverity: options["--show-severity"] != nil)
+            var alert = Alert(id: args[1], title: args[2], message: args[3], severity: severity, action: action, showSeverity: options["--show-severity"] != nil, summary: options["--summary"])
             if let value = options["--category"] {
                 guard let category = NoticeCategory(rawValue: value) else { throw InputError.invalid }
                 alert.category = category
